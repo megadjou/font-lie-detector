@@ -12,11 +12,11 @@ A font can show words you never typed. Copy the text and the real words come bac
 - **Hidden extras:** type `pangolinhug` in the font [Pangolin](https://fonts.google.com/specimen/Pangolin).
 - **Fake fonts:** a script saved under a font's name.
 
-Fonts are checked in your browser. Nothing is uploaded.
+**[Check a font now](https://maqakh.github.io/font-lie-detector/)**. It runs in your browser and nothing is uploaded.
 
 ## Use it
 
-On the page: drop a `.ttf`, `.otf`, `.woff` or `.woff2` file.
+On [the page](https://maqakh.github.io/font-lie-detector/), drop a `.ttf`, `.otf`, `.woff` or `.woff2` file.
 
 To run the page yourself:
 
