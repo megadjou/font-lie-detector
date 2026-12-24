@@ -231,7 +231,9 @@ export function report(bytes, reader, words, { seconds = 20 } = {}) {
     font.setAxis();
   }
   const heavy = (t) => font.face.referenceTable(t)?.length ?? 0, size = heavy("GSUB") + heavy("GPOS") / 4; // large kerning tables are normal
-  const tidy = (list) => list.filter((r) => ![r.text, r.shown, r.text.replace(/\s/g, "")].some((t) => RUDE.test(t)));
+  const own = new Set(rules.map((t) => t.trim()));
+  const rude = (r) => [r.text, r.shown, r.text.replace(/\s/g, "")].some((t) => RUDE.test(t));
+  const tidy = (list) => { const fine = list.filter((r) => !rude(r)); return list.length - fine.length > 20 && fine.length < list.length * 0.8 ? fine.filter((r) => !own.has(r.text)) : fine; }; // in a censoring font, misspelled abuse slips past the list, so drop all its own words
   const program = !!font.face.referenceTable("Wasm")?.length;
   const lying = base.swaps.size || base.hidden.length || lies.length || sliders.length;
   return {
