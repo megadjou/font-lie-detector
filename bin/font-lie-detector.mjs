@@ -27,7 +27,7 @@ for (const file of files) {
     for (const s of r.sliders) console.log(`  with ${s.tag} at ${s.value}: ${s.swaps.map(([a, b]) => `${a} looks like ${b}`).slice(0, 8).join(", ")}`);
     for (const l of r.lies.slice(0, 15)) console.log(`  "${l.text}" is shown as "${l.shown}"`);
     if (r.lieCount > 15) console.log(`  and ${r.lieCount - 15} more`);
-  } else if (r.verdict === "reacts") console.log(`  Marks or decorates ${r.reactCount} of the texts tried, without swapping them: ${r.reacts.slice(0, 8).map((x) => x.text).join(", ")}`);
+  } else if (r.verdict === "reacts") console.log(`  Marks or decorates ${r.reactCount} of the texts tried, without swapping them${r.reacts.length ? ": " + r.reacts.slice(0, 8).map((x) => x.text).join(", ") : ""}`);
   else if (r.verdict === "unknown") console.log("  This font holds far more rules than normal and none of the texts tried set them off. Treat it as a program, not a plain font.");
   else console.log("  No tricks found.");
   console.log(`  (${r.tried} texts tried, ${r.fromRules} of them read from the font's own rules${r.late ? "; stopped early, this font is slow" : ""})`);

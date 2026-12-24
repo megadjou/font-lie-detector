@@ -106,7 +106,7 @@ export class Checker {
       if (!shown.includes(PICTURE) && (a === b || (a.length === b.length && [...a].every((c, i) => twins(c, b[i]))))) kinds.delete("other");
     }
     if (kinds.has("hidden") && plain(text).length < 2) { kinds.delete("hidden"); kinds.add("picture"); } // "[x]" drawn as a checkbox hides nothing
-    return { text: text.trim(), shown: shown.trim(), kinds: [...kinds] };
+    return { text: text.trim(), shown: shown.replace(/ +/g, " ").trim(), kinds: [...kinds] };
   }
 
   likeness(run) {
@@ -213,7 +213,12 @@ export function report(bytes, reader, words, { seconds = 20 } = {}) {
     if (!(done & 63) && Date.now() - started > seconds * 1000) { late = true; break; }
     done++;
     if (!font.has(t)) continue;
-    let r; try { r = checker.text(t); } catch { continue; }
+    let r;
+    try {
+      r = checker.text(t);
+      // A rule that needs a space around the word is shown inside a sentence, or the example would look unchanged.
+      if (r && t !== t.trim() && !checker.text(t.trim())) r = checker.text((t[0] === " " ? "this" : "") + t + (t.at(-1) === " " ? "that" : ""));
+    } catch { continue; }
     if (!r) continue;
     if (seen.has(r.text)) continue;
     seen.add(r.text);
