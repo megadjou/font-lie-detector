@@ -1,0 +1,11 @@
+{
+  "name": "font-lie-detector",
+  "version": "0.1.0",
+  "description": "Find out if a font shows different words than the ones you typed.",
+  "type": "module",
+  "license": "MIT",
+  "bin": { "font-lie-detector": "bin/font-lie-detector.mjs" },
+  "files": ["bin", "src", "data/reader.bin", "data/words.txt", "vendor"],
+  "scripts": { "test": "node test/test.mjs", "start": "python3 -m http.server 8124" },
+  "engines": { "node": ">=20" }
+}

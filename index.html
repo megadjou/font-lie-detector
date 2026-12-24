@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Font Lie Detector</title>
+<meta name="description" content="A font can show words you didn't type. Drop one here to see what it really does. Nothing is uploaded.">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<link rel="preload" href="fonts/headline.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face { font-family: Headline; src: url(fonts/headline.woff2) format("woff2"); font-display: block; }
+@font-face { font-family: Page; src: url(fonts/page.woff2) format("woff2"); font-weight: 400 900; font-display: swap; }
+:root { --ink: #101f3f; --soft: #52607a; --line: #c5ccd9; --wash: #edf1f8; --lie: #b8004f; --lie-wash: #ffe7f0; --ok: #04694a; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #fff; color: var(--ink); font: 18px/1.55 Page, system-ui, sans-serif; }
+main, footer { max-width: 1080px; margin: 0 auto; padding: 0 clamp(18px, 4vw, 40px); }
+header { padding: clamp(36px, 7vw, 84px) 0 clamp(28px, 4vw, 44px); }
+h1 { margin: 0; font: 700 clamp(42px, 8.6vw, 104px)/1.03 Headline; letter-spacing: 0; }
+.truth { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 14px 40px; align-items: end; margin-top: clamp(20px, 3vw, 34px); }
+.truth p { margin: 0; max-width: 30em; }
+input[type=text] { width: 100%; border: 0; border-bottom: 2px solid var(--ink); border-radius: 0; padding: 10px 2px; background: none; color: inherit; font: 20px/1.4 system-ui, sans-serif; }
+input::placeholder { color: var(--soft); opacity: 1; }
+#drop { display: block; border: 3px solid var(--ink); padding: clamp(30px, 6vw, 62px) 24px; background: var(--wash); text-align: center; cursor: pointer; }
+#drop.over { background: var(--ink); color: #fff; }
+#drop b { display: block; font-size: clamp(24px, 3.4vw, 36px); line-height: 1.2; }
+#drop span { display: block; margin-top: 8px; }
+#file { position: absolute; width: 1px; height: 1px; opacity: 0; }
+#file:focus-visible + #drop { outline: 4px solid #2f6bff; outline-offset: 4px; }
+.samples { display: flex; flex-wrap: wrap; gap: 6px 22px; align-items: baseline; margin: 16px 0 0; }
+button { border: 0; padding: 4px 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+#result { margin-top: 44px; }
+#result:focus { outline: none; }
+h2 { margin: 0 0 12px; font-size: clamp(28px, 4.2vw, 46px); font-weight: 700; line-height: 1.12; text-wrap: balance; }
+.lies h2 { color: var(--lie); }
+.clean h2 { color: var(--ok); }
+#result > p { max-width: 38em; margin: 0 0 14px; }
+.scroll { overflow-x: auto; margin: 22px 0 6px; }
+table { width: 100%; border-collapse: collapse; }
+th { padding: 0 16px 8px 0; color: var(--soft); font-weight: 400; font-size: 16px; text-align: left; }
+td { width: 50%; border-top: 1px solid var(--line); padding: 10px 16px 10px 0; vertical-align: middle; font-size: 24px; line-height: 1.4; overflow-wrap: anywhere; }
+td.typed { font-family: system-ui, sans-serif; }
+td.seen { padding-left: 16px; line-height: 1.6; }
+.lies td.seen { background: var(--lie-wash); }
+.own { margin-top: 30px; }
+.own label { display: block; margin-bottom: 8px; }
+.own output { display: block; min-height: 2em; margin-top: 10px; font-size: 32px; line-height: 1.5; overflow-wrap: anywhere; }
+.small { color: var(--soft); font-size: 16px; }
+.more { margin-top: clamp(56px, 8vw, 96px); }
+h3 { margin: 0 0 6px; font-size: 26px; line-height: 1.2; }
+.more > p { max-width: 38em; margin: 0 0 18px; }
+.found td { width: auto; font-size: 18px; }
+.found td:first-child { width: 11em; font-weight: 700; }
+.found .show { min-width: 150px; font-size: 42px; line-height: 1.35; }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 30px 56px; margin-top: clamp(56px, 8vw, 96px); }
+.two p { margin: 0 0 10px; }
+footer { margin-top: 60px; padding-bottom: 40px; }
+footer p { margin: 0; border-top: 1px solid var(--line); padding-top: 16px; }
+a { color: inherit; text-underline-offset: 3px; }
+:focus-visible { outline: 4px solid #2f6bff; outline-offset: 3px; }
+[hidden] { display: none !important; }
+@media (max-width: 720px) { .truth { grid-template-columns: 1fr; } td { font-size: 20px; } .found td { font-size: 16px; overflow-wrap: normal; } .found td:first-child { width: auto; } .found .show { min-width: 110px; font-size: 34px; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1 id="line">You can not trust this font.</h1>
+    <div class="truth">
+      <p>Copy that line and paste it here. A font can hide words, swap them, or change a price, and the text underneath stays the same.</p>
+      <input type="text" id="paste" aria-label="Paste the headline here" placeholder="Paste the headline here" autocomplete="off" spellcheck="false">
+    </div>
+  </header>
+
+  <input type="file" id="file" accept=".ttf,.otf,.woff,.woff2" aria-describedby="private">
+  <label id="drop" for="file"><b>Drop a font here</b><span id="private">or choose a file. It stays on your computer.</span></label>
+  <div class="samples"><span>No font at hand? Try one that lies:</span>
+    <button type="button" data-font="liar-approve.woff2">approve</button>
+    <button type="button" data-font="liar-not.woff2">the missing “not”</button>
+    <button type="button" data-font="liar-price.woff2">the price</button>
+    <button type="button" data-font="liar-code.woff2">the secret code</button>
+  </div>
+
+  <section id="result" tabindex="-1" aria-live="polite" hidden></section>
+
+  <section class="more">
+    <h3>Real fonts, real surprises</h3>
+    <p>We ran the detector on published fonts. None of these is an attack. Most are jokes, logos or tools, but you would never know from the name.</p>
+    <div class="scroll"><table class="found"><thead><tr><th>Font</th><th>You type</th><th>It shows</th></tr></thead><tbody id="found"></tbody></table></div>
+    <p class="small" id="tally"></p>
+  </section>
+
+  <div class="two">
+    <section>
+      <h3>How it checks</h3>
+      <p>It reads the font's own rules to find the words they wait for. It adds about 10,700 common words, plus prices, commands and phrases like “do not approve”.</p>
+      <p>Then it draws each one the way your apps would, and a small letter reader, trained on 563 fonts, compares what you typed with what appears.</p>
+    </section>
+    <section>
+      <h3>What it can miss</h3>
+      <p>“No tricks found” is not a promise. It reads Latin letters only, it can't try every sentence, and very large fonts may need more time than it takes.</p>
+      <p>It judges what a font shows. It doesn't look for security holes in the file.</p>
+    </section>
+  </div>
+</main>
+<footer><p>Your fonts never leave this browser. <span id="source">Font Lie Detector is free and open source.</span></p></footer>
+
+<script type="module">
+const $ = (id) => document.getElementById(id);
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const PROBLEMS = {
+  text: ["That is not a font.", "The file is plain text or a script with a font's name. Malware has been hidden in code projects this way. Don't run it, and don't trust the folder it came from."],
+  collection: ["That file holds several fonts.", "Collections (.ttc) can't be checked yet. Try a single .ttf or .otf file."],
+  unknown: ["That doesn't look like a font.", "Use a .ttf, .otf, .woff or .woff2 file."],
+  broken: ["That font could not be opened.", "The file may be damaged or unfinished. Download it again and retry."],
+  offline: ["The checker could not load.", "Check your connection and reload the page."],
+};
+let worker, face, count = 0;
+
+function check(bytes, label) {
+  worker?.terminate();
+  const box = $("result"), copy = bytes.slice(0);
+  box.hidden = false; box.className = "";
+  box.replaceChildren(el("h2", { textContent: "Checking" }), el("p", { textContent: `Reading the rules in ${label}. Large fonts take up to 20 seconds.` }));
+  box.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+  worker = new Worker("src/worker.js", { type: "module" });
+  worker.onerror = () => problem("offline");
+  worker.onmessage = async ({ data }) => {
+    if (data.listening) return worker.postMessage(bytes);
+    worker.terminate();
+    if (data.problem) return problem(data.problem);
+    if (face) document.fonts.delete(face);
+    const family = "Tested" + ++count;
+    try { face = new FontFace(family, copy); await face.load(); document.fonts.add(face); } catch { face = null; }
+    show(data.report, face ? family : null);
+  };
+}
+function problem(kind) { const [title, text] = PROBLEMS[kind]; const box = $("result"); box.className = kind === "text" ? "lies" : ""; box.replaceChildren(el("h2", { textContent: title }), el("p", { textContent: text })); box.focus({ preventScroll: true }); }
+
+function rows(list, family, limit = 8) {
+  const body = el("tbody");
+  const add = (from, to) => list.slice(from, to).forEach((r) => { const seen = el("td", { className: "seen", textContent: r.text }); if (family) seen.style.fontFamily = `${family}, sans-serif`; body.append(el("tr", {}, el("td", { className: "typed", textContent: r.text }), seen)); });
+  add(0, limit);
+  const out = [el("div", { className: "scroll" }, el("table", {}, el("thead", {}, el("tr", {}, el("th", { textContent: "You type" }), el("th", { textContent: "It shows" }))), body))];
+  if (list.length > limit) { const more = el("button", { type: "button", textContent: `Show ${Math.min(list.length, 100) - limit} more` }); more.onclick = () => { add(limit, 100); more.remove(); }; out.push(more); }
+  return out;
+}
+function show(r, family) {
+  const box = $("result"), n = (x) => x.toLocaleString("en"), out = [];
+  box.className = r.verdict === "lies" ? "lies" : r.verdict === "clean" ? "clean" : "";
+  if (r.verdict === "lies") {
+    out.push(el("h2", { textContent: `${r.name} shows text you didn't type.` }));
+    const say = [];
+    if (r.letters.length) say.push(`Even single letters are swapped: ${r.letters.slice(0, 6).map(([a, b]) => `${a} looks like ${b}`).join(", ")}${r.letters.length > 6 ? ` and ${r.letters.length - 6} more` : ""}.`);
+    if (r.hiddenLetters.length) say.push(`These letters are invisible: ${r.hiddenLetters.join(" ")}.`);
+    if (r.lieCount) say.push(`It changed ${n(r.lieCount)} of the ${n(r.tried)} texts we tried.`);
+    if (r.sliders.length) say.push(`The letters change when its “${r.sliders[0].tag}” slider moves to ${r.sliders[0].value}.`);
+    say.push("That may be on purpose, for a joke or a tool. Just don't read anything important in it.");
+    out.push(el("p", { textContent: say.join(" ") }));
+    const list = r.lies.length ? r.lies : r.letters.length ? ["approve", "you should not do this", "password", "the quick brown fox"].map((text) => ({ text })) : [];
+    if (list.length) out.push(...rows(list, family));
+  } else if (r.verdict === "reacts") {
+    out.push(el("h2", { textContent: `${r.name} reacts to what you type.` }));
+    out.push(el("p", { textContent: `${n(r.reactCount)} of the ${n(r.tried)} texts we tried were marked, decorated or turned into a picture. We didn't catch it showing different words.` }));
+    if (r.reacts.length) out.push(...rows(r.reacts, family));
+    if (r.reactCount > r.reacts.length && r.reacts.length < 300) out.push(el("p", { className: "small", textContent: `${n(r.reactCount - r.reacts.length)} rude or upsetting ones are counted but not shown.` }));
+  } else if (r.verdict === "unknown") {
+    out.push(el("h2", { textContent: `${r.name} is more than we can check.` }));
+    out.push(el("p", { textContent: `It holds ${(r.ruleBytes / 1e6).toFixed(1)} MB of rules, far more than a normal font, and nothing we typed set them off. Treat it as a program, not a plain font.` }));
+  } else {
+    out.push(el("h2", { textContent: `No tricks found in ${r.name}.` }));
+    out.push(el("p", { textContent: `We tried ${n(r.tried)} texts and every one was shown as typed.` }));
+  }
+  if (family) {
+    const input = el("input", { type: "text", id: "try", autocomplete: "off", spellcheck: false, value: "" }), seen = el("output", { textContent: "" });
+    seen.style.fontFamily = `${family}, sans-serif`;
+    input.oninput = () => { seen.textContent = input.value; };
+    out.push(el("div", { className: "own" }, el("label", { htmlFor: "try", textContent: "Type your own words. The font's version appears below." }), input, seen));
+  }
+  out.push(el("p", { className: "small", textContent: `${n(r.tried)} texts tried${r.fromRules ? `, ${n(r.fromRules)} of them found in the font's own rules` : ""}.${r.late ? " We stopped early because this font is slow, so there may be more." : ""}` }));
+  box.replaceChildren(...out);
+  box.focus({ preventScroll: true });
+}
+
+$("file").addEventListener("change", async (e) => { const f = e.target.files[0]; e.target.value = ""; if (f) check(await f.arrayBuffer(), f.name); });
+for (const type of ["dragenter", "dragover"]) document.addEventListener(type, (e) => { e.preventDefault(); $("drop").classList.add("over"); });
+document.addEventListener("dragleave", (e) => { if (!e.relatedTarget) $("drop").classList.remove("over"); });
+document.addEventListener("drop", async (e) => { e.preventDefault(); $("drop").classList.remove("over"); const f = e.dataTransfer.files[0]; if (f) check(await f.arrayBuffer(), f.name); });
+document.querySelectorAll("[data-font]").forEach((b) => (b.onclick = async () => check(await (await fetch("fonts/" + b.dataset.font)).arrayBuffer(), "this font")));
+
+fetch("data/found.json").then((r) => r.json()).then(({ fonts, tally }) => {
+  $("tally").textContent = tally;
+  for (const f of fonts) {
+    const seen = el("td", { className: "show" });
+    if (f.file) { const family = "Found" + f.file.replace(/\W/g, ""); document.fonts.add(new FontFace(family, `url(fonts/found/${f.file})`)); seen.style.fontFamily = family; seen.textContent = f.type; } else { seen.textContent = f.shows; seen.style.font = "inherit"; }
+    $("found").append(el("tr", {}, el("td", {}, el("a", { href: f.link, textContent: f.name })), el("td", { textContent: f.type }), seen));
+  }
+}).catch(() => {});
+</script>
+</body>
+</html>

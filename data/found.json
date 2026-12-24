@@ -1,0 +1,71 @@
+{
+ "fonts": [
+  {
+   "name": "Pangolin",
+   "type": "pangolinhug",
+   "file": "pangolin.woff2",
+   "link": "https://fonts.google.com/specimen/Pangolin"
+  },
+  {
+   "name": "Almendra",
+   "type": "ardilla",
+   "file": "almendra.woff2",
+   "link": "https://fonts.google.com/specimen/Almendra"
+  },
+  {
+   "name": "Alan Sans",
+   "type": "alanmarmot",
+   "file": "alansans.woff2",
+   "link": "https://fonts.google.com/specimen/Alan+Sans"
+  },
+  {
+   "name": "Sen",
+   "type": "tantan",
+   "file": "sen.woff2",
+   "link": "https://fonts.google.com/specimen/Sen"
+  },
+  {
+   "name": "Sedgwick Ave Display",
+   "type": "hiphopvinyl",
+   "file": "sedgwickavedisplay.woff2",
+   "link": "https://fonts.google.com/specimen/Sedgwick+Ave+Display"
+  },
+  {
+   "name": "Stack Sans Headline",
+   "type": "stacky",
+   "file": "stacksansheadline.woff2",
+   "link": "https://fonts.google.com/specimen/Stack+Sans+Headline"
+  },
+  {
+   "name": "Nata Sans",
+   "type": ":eyeroll:",
+   "file": "natasans.woff2",
+   "link": "https://fonts.google.com/specimen/Nata+Sans"
+  },
+  {
+   "name": "Scheherazade New",
+   "type": "RenderingUnknown",
+   "file": "scheherazadenew.woff2",
+   "link": "https://fonts.google.com/specimen/Scheherazade+New"
+  },
+  {
+   "name": "ShieldFont",
+   "type": "approve",
+   "shows": "criticize. It swaps words on purpose, so AI scrapers collect the wrong text.",
+   "link": "https://github.com/isaqueseneda/shieldfont"
+  },
+  {
+   "name": "Geist Auto",
+   "type": "teh",
+   "shows": "the. It hides your typos. The typo is still there when you send it.",
+   "link": "https://github.com/samschooler/geist-auto"
+  },
+  {
+   "name": "Rot13 Sans",
+   "type": "hello",
+   "shows": "uryyb, once you move its slider to the end.",
+   "link": "https://github.com/adamsmithkipnis/rot13-variable-font"
+  }
+ ],
+ "tally": "We scanned 1,561 font families from Google Fonts. Ten show different text, all for the same harmless test word. About 40 more turn a hidden word into a picture or a logo."
+}
